@@ -17,6 +17,18 @@ jobs:
       contents: write
 
     steps:
+      # Step 1: Verify token availability
+      - name: Verify GitHub Token
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: |
+          if [ -z "$METRICS_TOKEN" ]; then
+            echo "::error::METRICS_TOKEN secret is missing!"
+            exit 1
+          fi
+          echo "GitHub token is configured."
+
+      # Step 2: Generate dashboard
       - name: Generate GitHub Metrics
         uses: lowlighter/metrics@latest
         with:
@@ -28,6 +40,7 @@ jobs:
           base: header, activity, community, repositories
 
           config_timezone: Asia/Kolkata
+          config_display: columns
 
           # Contribution calendar
           plugin_isocalendar: yes
